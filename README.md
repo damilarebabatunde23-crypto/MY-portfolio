@@ -1,16 +1,16 @@
 # Bamigbola Abdulmalik Opeyemi — Developer Portfolio
 
-A modern, high-performance personal portfolio website showcasing mobile apps, full-stack projects, skills, and experience. Powered by vanilla HTML5, modern CSS3, JavaScript (ES6+), and **[Sanity.io](https://www.sanity.io)** Headless CMS.
+A modern, high-performance personal portfolio website showcasing mobile apps, full-stack projects, skills, and experience. Powered by vanilla HTML5, modern CSS3, JavaScript (ES6+), and a **[Supabase](https://supabase.com)** backend (PostgreSQL, Auth, Storage, and Row Level Security) with a built-in **Admin Panel** (`admin.html`).
 
 ---
 
 ## ✨ Features
 
 - **⚡ Fast & Zero-Build Frontend**: Runs directly in the browser without requiring a heavy build pipeline.
-- **🎨 Modern Design**: Sleek dark theme, interactive hero canvas, custom cursor, smooth animations, and responsive layout for all screens.
-- **☁️ Headless CMS with Sanity.io**: Edit your portfolio profile, projects, skills, services, testimonials, and resume documents using Sanity Studio.
-- **🚀 Edge-Cached Global CDN**: Fast data fetching via Sanity's GROQ API.
-- **🛡️ Resilient Fallback**: If CMS credentials are not configured or while offline, the site gracefully renders built-in fallback data.
+- **🎨 Modern Design**: Sleek dark/light theme, interactive hero canvas, custom cursor, smooth animations, and responsive layout for all screens.
+- **🗄️ Supabase Backend & Admin Panel**: Sign in at `admin.html` to post, edit, publish/hide, or delete projects, mobile apps, skills, services, timeline milestones, testimonials, profile details, and resume PDFs — saved in Supabase and displayed live on `index.html`.
+- **📬 Live Contact Inbox**: Visitor messages from the contact form and newsletter signups are saved to Supabase and viewable in the Admin Panel.
+- **🛡️ Resilient Fallback**: If Supabase credentials are not configured yet or while offline, the site gracefully renders built-in static data.
 
 ---
 

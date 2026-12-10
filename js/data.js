@@ -235,32 +235,43 @@ function rerenderSkills() {
 function rerenderProjects() {
   const grid = document.getElementById('portfolio-grid');
   if (!grid) return;
+  const activeFilterBtn = document.querySelector('.filter-btn.active');
+  const activeFilter = activeFilterBtn ? activeFilterBtn.dataset.filter : 'all';
+  const esc = window.PortfolioSupabase ? window.PortfolioSupabase.escapeHtml : (v => String(v ?? ''));
+  const safe = window.PortfolioSupabase ? window.PortfolioSupabase.safeUrl : (v => v || '');
+
   grid.innerHTML = '';
   DATA.projects.forEach((p, i) => {
+    const hidden = activeFilter !== 'all' && p.filter !== activeFilter;
     const card = document.createElement('div');
-    card.className = 'project-card reveal-up revealed';
+    card.className = 'project-card reveal-up revealed' + (hidden ? ' hidden' : '');
     card.style.transitionDelay = (i * 0.07) + 's';
+    const imgUrl = safe(p.image);
+    const githubUrl = safe(p.github);
+    const demoUrl = safe(p.demo);
+    const storeUrl = safe(p.store);
+    const color = esc(p.color || '#7c3aed');
     card.innerHTML = `
       <div class="project-preview">
-        ${p.image
-          ? `<img src="${p.image}" alt="${p.title}" class="project-img" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" /><div class="project-preview-fallback" style="display:none"><div class="project-preview-bg" style="background:linear-gradient(135deg,${p.color}55,${p.color}22)"></div><div class="project-preview-icon">${p.icon}</div></div>`
-          : `<div class="project-preview-bg" style="background:linear-gradient(135deg,${p.color}55,${p.color}22)"></div><div class="project-preview-icon">${p.icon}</div>`
+        ${imgUrl
+          ? `<img src="${esc(imgUrl)}" alt="${esc(p.title)}" class="project-img" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" /><div class="project-preview-fallback" style="display:none"><div class="project-preview-bg" style="background:linear-gradient(135deg,${color}55,${color}22)"></div><div class="project-preview-icon">${esc(p.icon)}</div></div>`
+          : `<div class="project-preview-bg" style="background:linear-gradient(135deg,${color}55,${color}22)"></div><div class="project-preview-icon">${esc(p.icon)}</div>`
         }
         <div class="project-overlay">
-          <button class="btn btn-primary btn-sm open-modal-btn" data-id="${p.id}">
+          <button class="btn btn-primary btn-sm open-modal-btn" data-id="${esc(p.id)}">
             <i class="fas fa-eye"></i> Details
           </button>
         </div>
       </div>
       <div class="project-body">
-        <div class="project-category">${p.category}</div>
-        <div class="project-title">${p.title}</div>
-        <div class="project-desc">${p.desc}</div>
-        <div class="project-tags">${p.tech.map(t => `<span class="tag">${t}</span>`).join('')}</div>
+        <div class="project-category">${esc(p.category)}</div>
+        <div class="project-title">${esc(p.title)}</div>
+        <div class="project-desc">${esc(p.desc)}</div>
+        <div class="project-tags">${(p.tech || []).map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div>
         <div class="project-links">
-          ${p.github ? `<a href="${p.github}" target="_blank" class="btn btn-ghost"><i class="fab fa-github"></i> GitHub</a>` : ''}
-          ${p.demo ? `<a href="${p.demo}" target="_blank" class="btn btn-outline"><i class="fas fa-external-link-alt"></i> Live</a>` : ''}
-          ${p.store ? `<a href="${p.store}" target="_blank" class="btn btn-outline"><i class="fas fa-mobile-alt"></i> Store</a>` : ''}
+          ${githubUrl ? `<a href="${esc(githubUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost"><i class="fab fa-github"></i> GitHub</a>` : ''}
+          ${demoUrl ? `<a href="${esc(demoUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline"><i class="fas fa-external-link-alt"></i> Live</a>` : ''}
+          ${storeUrl ? `<a href="${esc(storeUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline"><i class="fas fa-mobile-alt"></i> Store</a>` : ''}
         </div>
       </div>`;
     grid.appendChild(card);
@@ -273,16 +284,19 @@ function rerenderProjects() {
     btn.addEventListener('click', () => {
       const p = DATA.projects.find(x => String(x.id) === String(btn.dataset.id));
       if (!p || !modalContent) return;
+      const githubUrl = safe(p.github);
+      const demoUrl = safe(p.demo);
+      const storeUrl = safe(p.store);
       modalContent.innerHTML = `
         <div class="modal-proj-header">
-          <div class="modal-proj-icon">${p.icon}</div>
-          <div class="modal-proj-title">${p.title}</div>
-          <div class="project-tags" style="margin-bottom:16px">${p.tech.map(t => `<span class="tag">${t}</span>`).join('')}</div>
-          <div class="modal-proj-desc">${p.fullDesc}</div>
+          <div class="modal-proj-icon">${esc(p.icon)}</div>
+          <div class="modal-proj-title">${esc(p.title)}</div>
+          <div class="project-tags" style="margin-bottom:16px">${(p.tech || []).map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div>
+          <div class="modal-proj-desc">${esc(p.fullDesc)}</div>
           <div class="modal-proj-links">
-            ${p.github ? `<a href="${p.github}" target="_blank" class="btn btn-ghost"><i class="fab fa-github"></i> View Code</a>` : ''}
-            ${p.demo ? `<a href="${p.demo}" target="_blank" class="btn btn-primary"><i class="fas fa-external-link-alt"></i> Live Demo</a>` : ''}
-            ${p.store ? `<a href="${p.store}" target="_blank" class="btn btn-primary"><i class="fas fa-mobile-alt"></i> App Store</a>` : ''}
+            ${githubUrl ? `<a href="${esc(githubUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost"><i class="fab fa-github"></i> View Code</a>` : ''}
+            ${demoUrl ? `<a href="${esc(demoUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary"><i class="fas fa-external-link-alt"></i> Live Demo</a>` : ''}
+            ${storeUrl ? `<a href="${esc(storeUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary"><i class="fas fa-mobile-alt"></i> App Store</a>` : ''}
           </div>
         </div>`;
       if (overlay) { overlay.classList.add('active'); document.body.style.overflow = 'hidden'; }
@@ -316,41 +330,60 @@ function rerenderTimeline() {
 function rerenderResume() {
   const grid = document.getElementById('resume-grid');
   if (!grid) return;
+  const esc = window.PortfolioSupabase ? window.PortfolioSupabase.escapeHtml : (v => String(v ?? ''));
+  const safe = window.PortfolioSupabase ? window.PortfolioSupabase.safeUrl : (v => v || '');
   grid.innerHTML = '';
   DATA.resumeDocs.forEach((doc, i) => {
+    const fileUrl = safe(doc.file);
     const card = document.createElement('div');
     card.className = 'resume-card reveal-scale revealed';
     card.style.transitionDelay = (i * 0.07) + 's';
     card.innerHTML = `
-      <div class="resume-card-icon">${doc.icon}</div>
-      <div class="resume-card-title">${doc.title}</div>
-      <div class="resume-card-subtitle">${doc.subtitle}</div>
+      <div class="resume-card-icon">${esc(doc.icon)}</div>
+      <div class="resume-card-title">${esc(doc.title)}</div>
+      <div class="resume-card-subtitle">${esc(doc.subtitle)}</div>
       <div class="resume-card-actions">
-        ${doc.file && doc.preview ? `<a href="${doc.file}" target="_blank" class="btn btn-ghost btn-sm"><i class="fas fa-eye"></i> Preview</a>` : ''}
-        ${doc.file && doc.download ? `<a href="${doc.file}" download class="btn btn-primary btn-sm"><i class="fas fa-download"></i> Download</a>` : ''}
-        ${!doc.file ? `<span style="font-size:0.8rem;opacity:0.5;">Upload via Sanity Studio</span>` : ''}
+        ${fileUrl && doc.preview ? `<a href="${esc(fileUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm"><i class="fas fa-eye"></i> Preview</a>` : ''}
+        ${fileUrl && doc.download ? `<a href="${esc(fileUrl)}" download class="btn btn-primary btn-sm"><i class="fas fa-download"></i> Download</a>` : ''}
+        ${!fileUrl ? `<span style="font-size:0.8rem;opacity:0.5;">Upload via Admin Panel</span>` : ''}
       </div>`;
     grid.appendChild(card);
   });
+
+  // Update Hero Download CV button if first resume doc has a file URL
+  const cvDoc = DATA.resumeDocs.find(d => d.file && /cv|resume|curriculum/i.test(d.title)) || DATA.resumeDocs.find(d => d.file);
+  if (cvDoc && cvDoc.file) {
+    const heroCvBtn = document.querySelector('.hero-ctas a[download]');
+    if (heroCvBtn) {
+      heroCvBtn.href = safe(cvDoc.file) || heroCvBtn.href;
+      heroCvBtn.target = '_blank';
+      heroCvBtn.rel = 'noopener noreferrer';
+    }
+  }
 }
 
+let testimonialTimer = null;
 function rerenderTestimonials() {
   const track = document.getElementById('testimonial-track');
   const dotsContainer = document.getElementById('testimonial-dots');
-  if (!track) return;
+  if (!track || DATA.testimonials.length === 0) return;
+  const esc = window.PortfolioSupabase ? window.PortfolioSupabase.escapeHtml : (v => String(v ?? ''));
+  const safe = window.PortfolioSupabase ? window.PortfolioSupabase.safeUrl : (v => v || '');
   track.innerHTML = '';
   if (dotsContainer) dotsContainer.innerHTML = '';
   let current = 0;
   DATA.testimonials.forEach((t, i) => {
+    const avatarUrl = safe(t.avatar);
+    const starsCount = Math.max(1, Math.min(5, Number(t.stars) || 5));
     const slide = document.createElement('div');
     slide.className = 'testimonial-card';
     slide.innerHTML = `
       <div class="testimonial-inner glass">
-        ${t.avatar ? `<img src="${t.avatar}" class="testimonial-avatar-img" alt="${t.name}" style="width:48px;height:48px;border-radius:50%;object-fit:cover;margin-bottom:12px;" />` : `<div class="testimonial-avatar">${t.emoji || '👤'}</div>`}
-        <div class="testimonial-text">"${t.text}"</div>
-        <div class="testimonial-name">${t.name}</div>
-        <div class="testimonial-company">${t.company}</div>
-        <div class="stars">${'★'.repeat(t.stars)}</div>
+        ${avatarUrl ? `<img src="${esc(avatarUrl)}" class="testimonial-avatar-img" alt="${esc(t.name)}" style="width:48px;height:48px;border-radius:50%;object-fit:cover;margin-bottom:12px;" />` : `<div class="testimonial-avatar">${esc(t.emoji || '👤')}</div>`}
+        <div class="testimonial-text">"${esc(t.text)}"</div>
+        <div class="testimonial-name">${esc(t.name)}</div>
+        <div class="testimonial-company">${esc(t.company)}</div>
+        <div class="stars">${'★'.repeat(starsCount)}</div>
       </div>`;
     track.appendChild(slide);
     if (dotsContainer) {
@@ -369,7 +402,8 @@ function rerenderTestimonials() {
   const next = document.getElementById('next-testimonial');
   if (prev) prev.onclick = () => goTo(current - 1);
   if (next) next.onclick = () => goTo(current + 1);
-  setInterval(() => goTo(current + 1), 6000);
+  if (testimonialTimer) clearInterval(testimonialTimer);
+  testimonialTimer = setInterval(() => goTo(current + 1), 6000);
 }
 
 function rerenderServices() {
@@ -418,31 +452,146 @@ function rerenderMobileApps() {
   });
 }
 
-// ── MAP SANITY DOCUMENT SHAPES ───────────────────────────────────────
+// ── MAP DOCUMENT SHAPES (Supabase + Sanity compatible) ───────────────
 function mapProject(p, index) {
   return {
-    id: p._id || p.id || (index !== undefined ? index + 1 : 1),
-    filter: p.filterTag || p.filter_tag || 'web',
+    id: p.id || p._id || (index !== undefined ? index + 1 : 1),
+    filter: p.filter_tag || p.filterTag || 'web',
     icon: p.icon || '💻',
     color: p.color || '#7c3aed',
-    image: p.image || null,
+    image: p.image_url || p.image || null,
     category: p.category || 'Project',
     title: p.title || 'Untitled Project',
     desc: p.description || '',
-    fullDesc: p.fullDescription || p.full_description || p.description || '',
+    fullDesc: p.full_description || p.fullDescription || p.description || '',
     tech: Array.isArray(p.tech) ? p.tech : [],
-    github: p.github || null,
-    demo: p.demo || null,
-    store: p.store || null,
+    github: p.github_url || p.github || null,
+    demo: p.demo_url || p.demo || null,
+    store: p.store_url || p.store || null,
   };
 }
 
-// ── FETCH FROM SANITY CMS AND REFRESH ────────────────────────────────
+function applyBackendData(result) {
+  if (!result) return;
+
+  // ── Profile ──
+  if (result.profile) {
+    DATA.profile = result.profile;
+    applyProfile(result.profile);
+  }
+
+  // ── Skills & Skill Bars ──
+  let skillsChanged = false;
+  if (Array.isArray(result.skills) && result.skills.length > 0) {
+    DATA.skills = result.skills;
+    skillsChanged = true;
+  }
+  if (Array.isArray(result.skillBars) && result.skillBars.length > 0) {
+    DATA.skillBars = result.skillBars;
+    skillsChanged = true;
+  }
+  if (skillsChanged) {
+    rerenderSkills();
+  }
+
+  // ── Projects ──
+  if (Array.isArray(result.projects) && result.projects.length > 0) {
+    DATA.projects = result.projects.map(mapProject);
+    rerenderProjects();
+  }
+
+  // ── Services ──
+  if (Array.isArray(result.services) && result.services.length > 0) {
+    DATA.services = result.services.map(s => ({
+      icon: s.icon || '💻',
+      title: s.title,
+      desc: s.description || s.desc || '',
+      features: Array.isArray(s.features) ? s.features : [],
+    }));
+    rerenderServices();
+  }
+
+  // ── Timeline / Experience ──
+  if (Array.isArray(result.experiences) && result.experiences.length > 0) {
+    DATA.timeline = result.experiences.map(e => ({
+      period: e.period,
+      role: e.role,
+      org: e.organization || e.org,
+      type: e.type || 'work',
+      desc: e.description || e.desc || '',
+    }));
+    rerenderTimeline();
+  }
+
+  // ── Testimonials ──
+  if (Array.isArray(result.testimonials) && result.testimonials.length > 0) {
+    DATA.testimonials = result.testimonials.map(t => ({
+      name: t.name,
+      company: t.company || '',
+      emoji: t.emoji || '👤',
+      text: t.text,
+      stars: t.stars || 5,
+      avatar: t.avatar_url || t.avatar || null,
+    }));
+    rerenderTestimonials();
+  }
+
+  // ── Resume / Certificates ──
+  if (Array.isArray(result.resumes) && result.resumes.length > 0) {
+    DATA.resumeDocs = result.resumes.map(r => ({
+      icon: r.icon || '📄',
+      title: r.title,
+      subtitle: r.subtitle || '',
+      file: r.file_url || r.file || null,
+      preview: r.preview !== false,
+      download: r.download !== false,
+    }));
+    rerenderResume();
+  }
+
+  // ── Mobile Apps ──
+  if (Array.isArray(result.mobileApps) && result.mobileApps.length > 0) {
+    DATA.mobileApps = result.mobileApps.map(app => ({
+      name: app.name,
+      tag: app.tag || 'Mobile App',
+      emoji: app.emoji || '📱',
+      color: app.color || 'linear-gradient(135deg, #4f46e5, #06b6d4)',
+      desc: app.description || app.desc || '',
+      features: Array.isArray(app.features) ? app.features : [],
+      appStore: app.app_store_url || app.appStore || null,
+      playStore: app.play_store_url || app.playStore || null,
+    }));
+    rerenderMobileApps();
+  }
+}
+
+// ── FETCH FROM SUPABASE BACKEND (Primary) ────────────────────────────
+async function connectSupabase() {
+  if (typeof window.PortfolioSupabase === 'undefined' || !window.PortfolioSupabase.isConfigured()) {
+    return false;
+  }
+
+  try {
+    const result = await window.PortfolioSupabase.fetchAllPortfolioData();
+    applyBackendData(result);
+    console.log(
+      '%c✅ Connected to Supabase Backend%c — portfolio synced with live database.',
+      'color:#3ecf8e;font-weight:bold;',
+      'color:inherit;'
+    );
+    return true;
+  } catch (err) {
+    console.warn('⚠️ Supabase fetch failed:', err.message || err);
+    return false;
+  }
+}
+
+// ── FETCH FROM SANITY CMS (Optional Legacy Fallback) ─────────────────
 async function connectSanity() {
   if (typeof SanityClient === 'undefined' || !SanityClient.isConfigured()) {
     console.info(
-      '%c[Sanity.io CMS]%c Not configured yet. Displaying default portfolio content.\nTo connect your live Sanity content, set your projectId in js/sanity-config.js (see SANITY_SETUP.md).',
-      'color: #f03e2f; font-weight: bold;',
+      '%c[Portfolio Backend]%c Supabase is not configured yet. Showing built-in static content.\nConfigure your Supabase URL & anon key in js/supabase-config.js (see SUPABASE_SETUP.md) or via admin.html.',
+      'color: #3ecf8e; font-weight: bold;',
       'color: inherit;'
     );
     return;
@@ -450,186 +599,44 @@ async function connectSanity() {
 
   const GROQ_QUERY = `{
     "profile": *[_type == "profile"][0]{
-      name,
-      title,
-      description,
-      location,
-      email,
-      whatsapp,
-      github,
-      linkedin,
-      twitter,
-      dribbble,
-      instagram,
+      name, title, description, location, email, whatsapp,
+      github, linkedin, twitter, dribbble, instagram,
       "profile_picture": profilePicture.asset->url
     },
-    "skills": *[_type == "skill"] | order(order asc, _createdAt asc){
-      name,
-      icon,
-      color,
-      category
-    },
-    "skillBars": *[_type == "skillBar"] | order(order asc, pct desc){
-      label,
-      pct
-    },
+    "skills": *[_type == "skill"] | order(order asc, _createdAt asc){ name, icon, color, category },
+    "skillBars": *[_type == "skillBar"] | order(order asc, pct desc){ label, pct },
     "projects": *[_type == "project"] | order(order asc, _createdAt desc){
-      _id,
-      title,
-      category,
-      filterTag,
-      icon,
-      color,
-      description,
-      fullDescription,
-      "image": image.asset->url,
-      tech,
-      github,
-      demo,
-      store
+      _id, title, category, filterTag, icon, color, description, fullDescription,
+      "image": image.asset->url, tech, github, demo, store
     },
-    "services": *[_type == "service"] | order(order asc, _createdAt asc){
-      title,
-      icon,
-      description,
-      features
-    },
-    "experiences": *[_type == "experience"] | order(order asc, _createdAt desc){
-      period,
-      role,
-      organization,
-      type,
-      description
-    },
+    "services": *[_type == "service"] | order(order asc, _createdAt asc){ title, icon, description, features },
+    "experiences": *[_type == "experience"] | order(order asc, _createdAt desc){ period, role, organization, type, description },
     "testimonials": *[_type == "testimonial"] | order(order asc, _createdAt asc){
-      name,
-      company,
-      emoji,
-      text,
-      stars,
-      "avatar": avatar.asset->url
+      name, company, emoji, text, stars, "avatar": avatar.asset->url
     },
     "resumes": *[_type == "resumeDoc"] | order(order asc, _createdAt asc){
-      title,
-      subtitle,
-      icon,
-      preview,
-      download,
-      "file": file.asset->url
+      title, subtitle, icon, preview, download, "file": file.asset->url
     },
     "mobileApps": *[_type == "mobileApp"] | order(order asc, _createdAt asc){
-      name,
-      tag,
-      emoji,
-      color,
-      desc,
-      features,
-      appStore,
-      playStore
+      name, tag, emoji, color, desc, features, appStore, playStore
     }
   }`;
 
   try {
     const result = await SanityClient.fetch(GROQ_QUERY);
-    if (!result) return;
-
-    // ── Profile ──
-    if (result.profile) {
-      DATA.profile = result.profile;
-      applyProfile(result.profile);
-    }
-
-    // ── Skills & Skill Bars ──
-    let skillsChanged = false;
-    if (Array.isArray(result.skills) && result.skills.length > 0) {
-      DATA.skills = result.skills;
-      skillsChanged = true;
-    }
-    if (Array.isArray(result.skillBars) && result.skillBars.length > 0) {
-      DATA.skillBars = result.skillBars;
-      skillsChanged = true;
-    }
-    if (skillsChanged) {
-      rerenderSkills();
-    }
-
-    // ── Projects ──
-    if (Array.isArray(result.projects) && result.projects.length > 0) {
-      DATA.projects = result.projects.map(mapProject);
-      rerenderProjects();
-    }
-
-    // ── Services ──
-    if (Array.isArray(result.services) && result.services.length > 0) {
-      DATA.services = result.services.map(s => ({
-        icon: s.icon,
-        title: s.title,
-        desc: s.description,
-        features: Array.isArray(s.features) ? s.features : [],
-      }));
-      rerenderServices();
-    }
-
-    // ── Timeline / Experience ──
-    if (Array.isArray(result.experiences) && result.experiences.length > 0) {
-      DATA.timeline = result.experiences.map(e => ({
-        period: e.period,
-        role: e.role,
-        org: e.organization,
-        type: e.type,
-        desc: e.description,
-      }));
-      rerenderTimeline();
-    }
-
-    // ── Testimonials ──
-    if (Array.isArray(result.testimonials) && result.testimonials.length > 0) {
-      DATA.testimonials = result.testimonials.map(t => ({
-        name: t.name,
-        company: t.company,
-        emoji: t.emoji || '👤',
-        text: t.text,
-        stars: t.stars || 5,
-        avatar: t.avatar || null,
-      }));
-      rerenderTestimonials();
-    }
-
-    // ── Resume / Certificates ──
-    if (Array.isArray(result.resumes) && result.resumes.length > 0) {
-      DATA.resumeDocs = result.resumes.map(r => ({
-        icon: r.icon || '📄',
-        title: r.title,
-        subtitle: r.subtitle,
-        file: r.file || null,
-        preview: r.preview !== false,
-        download: r.download !== false,
-      }));
-      rerenderResume();
-    }
-
-    // ── Mobile Apps ──
-    if (Array.isArray(result.mobileApps) && result.mobileApps.length > 0) {
-      DATA.mobileApps = result.mobileApps.map(app => ({
-        name: app.name,
-        tag: app.tag,
-        emoji: app.emoji || '📱',
-        color: app.color || 'linear-gradient(135deg, #4f46e5, #4f46e5)',
-        desc: app.desc,
-        features: Array.isArray(app.features) ? app.features : [],
-        appStore: app.appStore || null,
-        playStore: app.playStore || null,
-      }));
-      rerenderMobileApps();
-    }
-
+    applyBackendData(result);
     console.log('%c✅ Connected to Sanity.io CMS%c — all sections updated with live content.', 'color:#22c55e;font-weight:bold;', 'color:inherit;');
-
   } catch (err) {
     console.warn('⚠️ Sanity CMS fetch failed:', err.message);
-    console.warn('   Ensure your domain is added to CORS Origins in https://manage.sanity.io');
+  }
+}
+
+async function connectBackend() {
+  const connected = await connectSupabase();
+  if (!connected) {
+    await connectSanity();
   }
 }
 
 // ── KICK OFF AFTER PAGE FINISHES LOADING ────────────────────────────
-window.addEventListener('load', connectSanity);
+window.addEventListener('load', connectBackend);
